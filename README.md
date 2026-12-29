@@ -57,9 +57,9 @@ The script uses `/content/` paths and the Colab upload window, so it runs in Goo
 Use a new session with a GPU. Prepare a zip that contains `brain_tumor_dataset/yes` and `brain_tumor_dataset/no`, then run:
 
 ```
-!git clone https://github.com/XXoussam/Brain-Tumor-Detection.git
-!pip install -r Brain-Tumor-Detection/requirements.txt
-%run Brain-Tumor-Detection/brain_tumor_classification.py
+!git clone https://github.com/XXoussam/brain-mri-tumor-classification.git
+!pip install -r brain-mri-tumor-classification/requirements.txt
+%run brain-mri-tumor-classification/brain_tumor_classification.py
 ```
 
 ## Results
