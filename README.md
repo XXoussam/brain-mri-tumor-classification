@@ -1,176 +1,78 @@
-# Brain Tumor Detection using Deep Learning
+# Brain Tumor Classification on MRI Images
 
-This project implements a deep learning solution for detecting brain tumors in MRI images using Convolutional Neural Networks (CNN). The system includes data preprocessing, augmentation, and multiple CNN architectures for accurate tumor detection.
+A deep learning study that sorts brain MRI images into two classes: tumour or no tumour.
+It trains a VGG19 model with transfer learning in three stages, then two CNNs built from scratch.
 
-## 🎯 Project Overview
+**Not for medical use.** This is a learning project. It must not be used for diagnosis.
 
-The project aims to assist medical professionals in the early detection of brain tumors through automated analysis of MRI scans. It uses advanced deep learning techniques to classify brain MRI images into two categories:
-- Tumorous (Yes)
-- Non-tumorous (No)
+## Stack
 
-## 🔧 Technical Stack
+Python, TensorFlow / Keras, OpenCV, imutils, scikit-learn, NumPy, pandas, Matplotlib, seaborn, Google Colab.
 
-- **Python 3.x**
-- **Key Libraries**:
-  - TensorFlow/Keras (Deep Learning)
-  - OpenCV (Image Processing)
-  - NumPy (Numerical Operations)
-  - Pandas (Data Manipulation)
-  - Matplotlib/Seaborn (Visualization)
-  - imutils (Image Processing Utilities)
+## Dataset
 
-## 📁 Project Structure
+The script expects a folder named `brain_tumor_dataset` with two subfolders: `yes` (tumour) and `no` (no tumour).
+You upload it yourself as a zip file. The images are not in this repo, and the code does not record where they come from.
+
+## Pipeline
 
 ```
-.
-├── brain_tumor_dataset/
-│   ├── yes/         # Tumorous MRI images
-│   └── no/          # Non-tumorous MRI images
-├── augmented_data/
-│   ├── yes/         # Augmented tumorous images
-│   └── no/          # Augmented non-tumorous images
-└── deep_labo.py     # Main project file
+brain_tumor_dataset/ (yes, no)
+        |
+        v
+Augment: rotate, shift, shear, brightness, flip  (7 images per "yes" scan, 10 per "no" scan)
+        |
+        v
+Crop to the brain: grayscale, blur, threshold, erode, dilate, largest contour
+        |
+        v
+Split into train / valid / test folders  (about 70 / 15 / 15 %)
+        |
+        v
+Train and evaluate the models  (240 x 240 RGB input, 2-class softmax output)
 ```
 
-## 🚀 Features
+## Models
 
-1. **Data Preprocessing**
-   - Image format standardization
-   - Grayscale conversion
-   - Gaussian blur application
-   - Thresholding
-   - Morphological operations (Erosion and Dilation)
-   - Contour detection and cropping
+| Model | What is trained |
+|---|---|
+| VGG19, stage 1 | ImageNet weights frozen, only the new dense layers are trained |
+| VGG19, stage 2 | Starts from stage 1, also trains the last two convolution layers |
+| VGG19, stage 3 | Starts from stage 2, trains the whole network |
+| Custom CNN | 3 blocks (32, 64, 128 filters), batch normalisation, dropout |
+| Improved CNN | 4 blocks (64, 128, 256, 512 filters), batch normalisation, dropout |
 
-2. **Data Augmentation**
-   - Rotation
-   - Width/Height shifts
-   - Shear transformation
-   - Brightness adjustment
-   - Horizontal/Vertical flips
+VGG19 uses SGD and the two CNNs use Adam. The loss is categorical cross-entropy.
 
-3. **Model Architectures**
-   - Custom CNN
-   - Improved CNN with advanced architecture
-   - Transfer Learning options
+## Structure
 
-4. **Training Features**
-   - Learning rate scheduling
-   - Early stopping
-   - Model checkpointing
-   - Comprehensive training history visualization
+```
+brain_tumor_classification.py   full script, exported from a Colab notebook
+requirements.txt                Python packages
+```
 
-## 🛠️ Setup and Usage
+## How to run
 
-1. **Environment Setup**
-   ```bash
-   pip install tensorflow opencv-python numpy pandas matplotlib seaborn imutils
-   ```
+The script uses `/content/` paths and the Colab upload window, so it runs in Google Colab only.
+Use a new session with a GPU. Prepare a zip that contains `brain_tumor_dataset/yes` and `brain_tumor_dataset/no`, then run:
 
-2. **Data Preparation**
-   - Place your MRI images in the respective directories:
-     - Tumorous images in `brain_tumor_dataset/yes/`
-     - Non-tumorous images in `brain_tumor_dataset/no/`
+```
+!git clone https://github.com/XXoussam/Brain-Tumor-Detection.git
+!pip install -r Brain-Tumor-Detection/requirements.txt
+%run Brain-Tumor-Detection/brain_tumor_classification.py
+```
 
-3. **Running the Project**
-   ```python
-   python deep_labo.py
-   ```
+## Results
 
-## 📊 Data Processing Pipeline
+No score is published here, for two reasons:
 
-1. **Image Preprocessing**
-   - The `crop_brain_tumor()` function processes each image through:
-     - BGR to Grayscale conversion
-     - Gaussian blur application
-     - Binary thresholding
-     - Contour detection
-     - ROI extraction
+- No training output was saved in this repo.
+- The scores would not be reliable. The images are augmented **before** the split, so versions of the same scan can be in both the training and test sets. This is data leakage, and it makes scores look better than they are.
 
-2. **Data Augmentation**
-   - The `augmented_data()` function creates additional training samples using:
-     - Random rotations (±10 degrees)
-     - Width/Height shifts (±10%)
-     - Shear transformations
-     - Brightness variations
-     - Image flips
+The correct fix is to split the original scans first, then augment only the training part. This is not done yet.
 
-## 🧠 Model Architecture
+## Limits
 
-The project implements five different deep learning models for brain tumor detection:
-
-1. **Basic CNN Model**
-   - Sequential architecture with basic convolutional layers
-   - Input shape: (224, 224, 3)
-   - Layers:
-     - Multiple Conv2D layers with ReLU activation
-     - MaxPooling2D layers
-     - Dropout for regularization
-     - Dense layers for final classification
-   - Suitable for initial baseline performance
-
-2. **Improved CNN Model**
-   - Enhanced CNN architecture with deeper layers
-   - Features:
-     - Increased number of filters
-     - Batch normalization after convolutions
-     - Advanced dropout patterns
-     - Multiple dense layers
-   - Optimized for better feature extraction
-
-3. **VGG19 Transfer Learning**
-   - Pre-trained VGG19 architecture
-   - Features:
-     - Frozen base layers from VGG19
-     - Custom top layers for classification
-     - Global Average Pooling
-     - Dense layers with dropout
-   - Leverages ImageNet pre-trained weights
-
-4. **Fine-tuned VGG19**
-   - Modified VGG19 architecture with fine-tuning
-   - Features:
-     - Unfrozen last few convolutional blocks
-     - Custom classification head
-     - Optimized for brain tumor specific features
-     - Advanced regularization techniques
-
-5. **Ensemble Model**
-   - Combines predictions from multiple models
-   - Features:
-     - Weighted averaging of model predictions
-     - Voting mechanism for final classification
-     - Improved robustness and accuracy
-   - Reduces individual model biases
-
-Each model is trained with different hyperparameters and optimization strategies:
-- Learning rates: Adaptive using ReduceLROnPlateau
-- Optimizers: Adam and SGD with momentum
-- Loss function: Binary cross-entropy
-- Metrics: Accuracy, AUC-ROC, Precision, Recall
-
-## 📈 Performance Monitoring
-
-The project includes comprehensive visualization tools:
-- Training/validation accuracy curves
-- Loss tracking
-- Learning rate monitoring
-- Confusion matrix generation
-- ROC curve analysis
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 👥 Authors
-
-- Original implementation in the deep_labo.py file
-
-## 📚 References
-
-- Research papers and resources used in developing this solution
-- Dataset sources and acknowledgments 
+- The split uses fixed image counts (1,085 "yes" and 979 "no" after augmentation). It fails with fewer images and ignores extra ones.
+- The VGG19 stages and the custom CNN are validated and tested on randomly transformed images. Only the improved CNN uses clean ones.
+- The improved CNN combines a learning rate schedule with `ReduceLROnPlateau`. Keras does not support both together, so training can stop with an error.

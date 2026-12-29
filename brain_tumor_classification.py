@@ -207,7 +207,7 @@ plt.show()
 #####Find Contours
 """
 
-!pip install imutils
+# !pip install imutils
 
 import imutils
 def crop_brain_tumor(image, plot=False):
@@ -605,9 +605,9 @@ plt.savefig("training_frozencnn.jpeg", format='jpeg', dpi=100, bbox_inches='tigh
 if not os.path.isdir('model_weights/'):
     os.mkdir('model_weights/')
 # Change the filename to end with '.weights.h5'
-model_01.save_weights(filepath="model_weights/vgg19_model_02.weights.h5", overwrite=True)
+model_02.save_weights(filepath="model_weights/vgg19_model_02.weights.h5", overwrite=True)
 
-model_02.load_weights("model_weights/vgg19_model_01.weights.h5")
+model_02.load_weights("model_weights/vgg19_model_02.weights.h5")
 vgg_val_eval_02 = model_02.evaluate(valid_generator)
 vgg_test_eval_02 = model_02.evaluate(test_generator)
 
